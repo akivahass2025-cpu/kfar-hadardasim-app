@@ -33,13 +33,21 @@ jobs:
         working-directory: android
         run: gradle --no-daemon assembleRelease
 
-      - name: Name the file
-        run: cp android/app/build/outputs/apk/release/app-release.apk kfar-hadardasim.apk
+      - name: Name the file and read the version
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk kfar-hadardasim.apk
+          echo "VERSION_NAME=$(grep '^versionName=' android/version.properties | cut -d= -f2)" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$(grep '^versionCode=' android/version.properties | cut -d= -f2)" >> "$GITHUB_ENV"
+
+      - name: Show the signing certificate
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$APKSIGNER" verify --print-certs kfar-hadardasim.apk
 
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-${{ github.run_number }}
-          name: כפר הדרדסים לאנדרואיד ${{ github.run_number }}
+          tag_name: v${{ env.VERSION_NAME }}
+          name: כפר הדרדסים לאנדרואיד ${{ env.VERSION_NAME }} (versionCode ${{ env.VERSION_CODE }})
           body: קובץ ההתקנה לאנדרואיד. מורידים את kfar-hadardasim.apk בטלפון ופותחים אותו.
           make_latest: true
           files: kfar-hadardasim.apk

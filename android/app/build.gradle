@@ -2,7 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
-def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+// The version lives in android/version.properties. Raise both numbers before every new build:
+// Android installs an update over the old app only when versionCode is higher and the key is the same.
+def versionProps = new Properties()
+file('../version.properties').withInputStream { versionProps.load(it) }
 
 android {
     namespace 'io.github.jonathan2505joe.kfar'
@@ -12,8 +15,8 @@ android {
         applicationId 'io.github.jonathan2505joe.kfar'
         minSdk 24
         targetSdk 34
-        versionCode run
-        versionName "1.${run}"
+        versionCode versionProps['versionCode'].toInteger()
+        versionName versionProps['versionName']
     }
 
     // One fixed key, so every new build installs over the previous one and keeps the saved progress.
